@@ -1,0 +1,5 @@
+中国食物成分表 第6版（Sanotsu/china-food-composition-data，_fixed 版）
+文件：food_composition_full.csv
+sha256：7f89bfde478b1ae8a9109eab7d9842e7e87d378a947e3a50b0eaa819c554dcf4
+同源副本：~/Developer/calorie-tracker/data/food_composition_full.csv
+（两个系统并列，各自读同一份事实；替换需两边同步，tests/test_foods.py 会校验）
