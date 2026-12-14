@@ -25,6 +25,8 @@ ALIAS_FILE = DATA_DIR / "alias.txt"
 
 # 带这些字的条目是加工品：匹配时不能顶替鲜货
 # （「白菜（脱水）」305 kcal vs 鲜白菜 20 kcal，差 15 倍，品类也从绿叶菜变干货）
+_SUFFIX_NOUNS = ("肉", "片", "块", "丝", "丁", "末", "段", "条", "粒", "仁", "碎")
+
 PROCESSED_WORDS = ("脱水", "干", "罐头", "酱", "腌", "粉", "脯", "蜜饯")
 
 # 成菜做法。不优先这些条目，否则"土豆"会落到「马铃薯（烤）」——
@@ -159,6 +161,17 @@ class FoodTable:
             if fresh:
                 return self._pick(fresh, cand)
             fallback = fallback or self._pick(hits, cand)
+
+        # 后缀剥离：模型爱给本体加名词后缀（「榴莲肉」「香肠片」「土豆块」）。
+        # 只剥固定几个后缀、且剥完必须精确命中——不能做「包含即匹配」，
+        # 否则「玉米饼」会落到「玉米（鲜）」，「干香菇」会落回鲜香菇。
+        if not want_processed:
+            for suf in _SUFFIX_NOUNS:
+                if q.endswith(suf) and len(q) > len(suf) + 1:
+                    hits = self._exact(q[: -len(suf)])
+                    fresh = [f for f in hits if not f.processed]
+                    if fresh:
+                        return self._pick(fresh, q)
 
         # 子串：牛奶 → 纯牛奶，鸡胸 → 鸡胸脯肉
         if len(q) >= 2:
